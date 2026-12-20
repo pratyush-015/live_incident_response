@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';media-src blob:;style-src 'unsafe-inline';script-src 'unsafe-inline'"
+    />
+    <title>Relay · Add your voice</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font: 16px/1.5 system-ui;
+        color: #112b3a;
+        background: #edf4f4;
+        margin: 0;
+      }
+      main {
+        max-width: 1320px;
+        margin: auto;
+        padding: 24px;
+      }
+      header,
+      .row {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      h2 {
+        margin: 8px 0;
+        font-size: 23px;
+      }
+      p {
+        margin-top: 0;
+      }
+      header span,
+      small {
+        font-size: 14px;
+        color: #466171;
+      }
+      section,
+      aside {
+        background: #fff;
+        border-radius: 14px;
+        padding: 20px;
+      }
+      section {
+        margin-bottom: 16px;
+      }
+      video {
+        background: #102637;
+        width: 100%;
+        aspect-ratio: 1.6;
+        display: block;
+        border-radius: 14px;
+      }
+      .layout {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1.6fr 1fr;
+      }
+      button,
+      a {
+        display: inline-block;
+        border-radius: 10px;
+        border: none;
+        font: 600 16px system-ui;
+        background: #00685d;
+        color: white;
+        cursor: pointer;
+        padding: 13px 18px;
+        text-decoration: none;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #cancel {
+        background: #9c3f15;
+      }
+      a {
+        background: #182f47;
+      }
+      a[hidden],
+      button[hidden] {
+        display: none;
+      }
+      #cue {
+        font-size: clamp(17px, 1.5vw, 22px);
+        line-height: 1.6;
+      }
+      #status {
+        color: #00685d;
+        font-weight: 600;
+        margin: 10px 0 0;
+      }
+      #time {
+        font-weight: 700;
+        color: #00685d;
+        font-size: 18px;
+        font-variant-numeric: tabular-nums;
+      }
+      input {
+        max-width: 100%;
+      }
+      #next {
+        padding-top: 12px;
+        border-top: 1px solid #cfdee0;
+        color: #476477;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Relay &nbsp; / &nbsp; Add your voice</h1>
+        <span>Local recording &nbsp;·&nbsp; No uploads or accounts</span>
+      </header>
+      <section>
+        <p>
+          Choose <strong>Relay-screen.mp4</strong>. Rehearse the explanation in your own words. Keep this
+          tab visible while recording. Only the video and your microphone will be saved.
+        </p>
+        <div class="row">
+          <input aria-label="Choose the screen video" type="file" id="file" accept="video/*" />
+          <div>
+            <button id="start" disabled>Record with microphone</button>
+            <button id="cancel" hidden>Stop take</button> <a id="save" hidden>Save recording</a>
+          </div>
+        </div>
+        <p id="status" role="status">Use an up-to-date desktop Chrome or Edge browser.</p>
+      </section>
+      <div class="layout">
+        <div>
+          <video id="preview" controls playsinline muted></video>
+          <p>
+            <small
+              >After recording, save the file and play it back to check your voice. Share only the finished
+              recording.</small
+            >
+          </p>
+        </div>
+        <aside>
+          <div id="time"></div>
+          <h2 id="heading"></h2>
+          <p id="cue"></p>
+          <div id="next"></div>
+        </aside>
+      </div>
+      <canvas hidden id="stage"></canvas>
+    </main>
+    <script>
+      const cues = [
+        [
+          0,
+          'One place to point',
+          'I’m Pratyush Deoghare. Imagine a fire crew reporting a leak near tank three. The pilot sees four tanks, and the crew can’t see the drone feed. In Relay, they open the same map. A responder can pin the exact tank and attach a field report to it.',
+        ],
+        [
+          24,
+          'How the build was organised',
+          'The assignment encourages coding agents. Codex helped implement Relay in stages. First came incident access and the event record, then the map and media, then a separate browser observer. One useful mistake surfaced on mobile. An oversized panel clipped controls, but the page reported zero overflow. That led to a check on the bounds of each button.',
+        ],
+        [
+          49,
+          'Where state lives',
+          'The local server runs the FlytBase starter simulator. A Socket.IO adapter collects telemetry from the selected aircraft. Relay assigns a sequence number to each incident event in SQLite. Browsers request changes after their last cursor. When a phone retries a message, it reuses the operation ID. Even if the first response was lost after a commit, the server returns the original event number.',
+        ],
+        [
+          76,
+          'When the picture freezes',
+          'Watch the camera and battery separately. Drone two adds a nested cell health field, and the renderer discovers it at runtime. Now the simulator freezes the picture. The battery keeps updating. The camera ages from live to delayed at three seconds, then stale at eight. It needs a new decoded frame to recover. A healthy network connection alone can’t prove that the image is current.',
+        ],
+        [
+          104,
+          'What a receipt means',
+          'A frame can become a time-stamped report. For an urgent pull-back order, the audience is fixed when the server accepts it. The client sends a receipt when it gets the message. The responder has to acknowledge it separately. Here Asha has acknowledged and Ravi hasn’t. That open order also appears in the shift brief.',
+        ],
+        [
+          129,
+          'What the observer measures',
+          'I want the test to fail when the screen misleads someone. For the map, it converts the distance between two rendered markers into metres using the visible scale. It compares that with coordinates from the simulator API. For video, it samples decoded pixels across drones and checks the playback clock against the freshness label.',
+        ],
+        [
+          156,
+          'Switch on two bugs',
+          'Here’s the test bench. I’m switching on two defects together. One shifts the plotted drone north. The other lets a frozen camera keep its live badge. The observer runs in a separate process. It receives the same starting URL and runs all seventeen checks in three separate browser sessions.',
+        ],
+        [
+          180,
+          'Read the evidence',
+          'The first finding is a position error of about 134 metres. The tolerance is fifteen. Next the harness drops telemetry and freezes the camera through the starter control API. It waits for two readings of the playback clock. They agree, but the page still claims the picture is live. That’s the second finding. The suite keeps going through reconnection, closure and replay. Each finding has a screenshot and a recorded observation.',
+        ],
+        [
+          216,
+          'Compare with the baseline',
+          'The clean run passed all seventeen checks. Each of the six individual switches caused its expected failure. Two other examples are a duplicated report after a retry and a missing acknowledgement in review. The controller compares those results only after the observer exits. None of these decisions needs a model call.',
+        ],
+        [
+          241,
+          'What remains after closure',
+          'Ending the incident stops guest access. A separate review link lets the reviewer search for an acknowledgement and scrub back to what was known at that point. The public demo replays a flight from the simulator. The local build runs the simulator directly. With two more weeks, I’d prioritise real phone tests on unstable connections, secured media delivery, and much longer incident replays.',
+        ],
+      ]
+      const el = (id) => document.getElementById(id),
+        video = el('preview'),
+        input = el('file'),
+        go = el('start'),
+        cancel = el('cancel'),
+        save = el('save'),
+        canvas = el('stage')
+      const status = (s) => (el('status').textContent = s)
+      const mm = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
+      let source,
+        output,
+        mic,
+        rec,
+        stream,
+        frame,
+        deadline,
+        busy = false,
+        partial = false
+      function promptAt() {
+        const t = video.currentTime
+        const i = cues.findLastIndex((c) => c[0] <= t)
+        el('time').textContent = mm(t) + ' / ' + mm(video.duration || 270)
+        el('heading').textContent = cues[i][1]
+        el('cue').textContent = cues[i][2]
+        el('next').textContent = cues[i + 1]
+          ? 'Next at ' + mm(cues[i + 1][0]) + ' · ' + cues[i + 1][1]
+          : 'Finish at 4:30'
+      }
+      video.ontimeupdate = promptAt
+      promptAt()
+      input.onchange = () => {
+        const f = input.files[0]
+        if (!f) return
+        if (source) URL.revokeObjectURL(source)
+        source = URL.createObjectURL(f)
+        go.disabled = true
+        video.src = source
+      }
+      video.onloadedmetadata = () => {
+        go.disabled = video.duration > 295 || !video.videoWidth
+        promptAt()
+        status(
+          go.disabled
+            ? 'Select the 4:30 screen file.'
+            : 'Ready. After microphone access, you have a three-second countdown.',
+        )
+      }
+      video.onerror = () => status('Unable to play this format here. Open the file in Chrome or Edge.')
+      function clean() {
+        cancelAnimationFrame(frame)
+        clearTimeout(deadline)
+        for (const s of [stream, mic]) s?.getTracks().forEach((t) => t.stop())
+        video.pause()
+        video.controls = true
+        go.disabled = input.disabled = busy = false
+        cancel.hidden = true
+      }
+      function end(early) {
+        if (!busy || rec?.state !== 'recording') return
+        partial = early
+        video.pause()
+        rec.stop()
+      }
+      cancel.onclick = () => end(true)
+      video.onended = () => end(false)
+      go.onclick = async () => {
+        if (busy) return
+        busy = go.disabled = input.disabled = true
+        video.pause()
+        video.controls = false
+        video.currentTime = 0
+        save.hidden = true
+        try {
+          if (!navigator.mediaDevices || !window.MediaRecorder || !canvas.captureStream)
+            throw Error('Use desktop Chrome or Edge, or record the video window with OBS.')
+          mic = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true },
+            video: false,
+          })
+          const mime = [
+            'video/mp4;codecs=avc1.42E01F,mp4a.40.2',
+            'video/webm;codecs=vp8,opus',
+            'video/webm',
+            'video/mp4',
+          ].find((x) => MediaRecorder.isTypeSupported(x))
+          if (!mime) throw Error('No compatible encoder. Use OBS.')
+          canvas.width = video.videoWidth
+          canvas.height = video.videoHeight
+          const ctx = canvas.getContext('2d', { alpha: false })
+          stream = canvas.captureStream(15)
+          stream.addTrack(mic.getAudioTracks()[0])
+          const chunks = []
+          rec = new MediaRecorder(stream, {
+            mimeType: mime,
+            videoBitsPerSecond: 3600000,
+            audioBitsPerSecond: 128000,
+          })
+          rec.ondataavailable = (e) => {
+            if (e.data.size) chunks.push(e.data)
+          }
+          rec.onerror = () => {
+            partial = true
+            status('Encoder stopped. Check your file before using it.')
+            clean()
+          }
+          rec.onstop = () => {
+            const blob = new Blob(chunks, { type: mime.split(';')[0] })
+            clean()
+            if (!blob.size) {
+              status('The recording was empty. Try again.')
+              return
+            }
+            if (output) URL.revokeObjectURL(output)
+            output = URL.createObjectURL(blob)
+            save.href = output
+            save.download =
+              'Pratyush-Deoghare-Relay' +
+              (partial ? '-partial' : '') +
+              (mime.includes('mp4') ? '.mp4' : '.webm')
+            save.hidden = false
+            go.textContent = 'Record again'
+            status(
+              partial
+                ? 'Stopped early. You can save this take or try again.'
+                : 'Finished. Save your recording and check its audio before sharing.',
+            )
+          }
+          for (let n = 3; n > 0; n--) {
+            status('Starting in ' + n + '…')
+            await new Promise((ok) => setTimeout(ok, 1000))
+          }
+          const draw = () => {
+            if (video.readyState >= 2) ctx.drawImage(video, 0, 0)
+            frame = requestAnimationFrame(draw)
+          }
+          draw()
+          partial = false
+          rec.start(1000)
+          cancel.hidden = false
+          deadline = setTimeout(() => end(true), 296000)
+          status('Recording your microphone. Keep this tab visible.')
+          await video.play()
+        } catch (e) {
+          if (rec?.state === 'recording') end(true)
+          clean()
+          status('Recording unavailable. ' + e.message)
+        }
+      }
+    </script>
+  </body>
+</html>

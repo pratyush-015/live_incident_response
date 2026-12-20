@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY, version TEXT NOT NULL, data TEXT NOT NULL);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS entries(room TEXT NOT NULL, seq INTEGER NOT NULL, kind TEXT NOT NULL, data TEXT NOT NULL, op TEXT, PRIMARY KEY(room,seq), UNIQUE(room,op));

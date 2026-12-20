@@ -1,0 +1,38 @@
+{
+  "name": "relay-incident-room",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tests/observe.mjs",
+    "prove": "node tests/prove.mjs",
+    "demo": "node tests/prove.mjs demo",
+    "lab": "node tests/lab.mjs",
+    "mutate": "node tests/switch.mjs",
+    "soak": "node tests/soak.mjs",
+    "bench": "node tests/bench.mjs",
+    "narrate": "node tools/narrate.mjs",
+    "build:hosted": "cd hosted && node build.mjs && node verify.mjs",
+    "explore": "node tests/explore.mjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "esbuild": "^0.28.2",
+    "express": "^4.22.3",
+    "leaflet": "^1.9.4",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

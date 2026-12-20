@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+data/
+starter/
+build/
+dist/
+evidence/
+.variant
+*.log
+.DS_Store
+hosted/media/
+hosted/flight.json
+hosted/public/leaflet/
+*.sqlite*

@@ -1,0 +1,12 @@
+*
+!server.mjs
+!ledger.mjs
+!bridge.mjs
+!domain.mjs
+!mutations.mjs
+!package*.json
+!tools
+tools/*
+!tools/setup.mjs
+!public
+!public/**

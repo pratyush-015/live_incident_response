@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Relay · Test bench</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f7f7;
+        color: #0e2738;
+        font:
+          17px/1.4 'Open Sans',
+          Arial,
+          sans-serif;
+      }
+      header {
+        background: #0d1e2c;
+        color: white;
+        padding: 20px 4%;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      header strong {
+        font-size: 24px;
+      }
+      header span {
+        color: #acd1d4;
+      }
+      header b {
+        font-size: 14px;
+        margin-left: auto;
+        color: #67e7ca;
+      }
+      i {
+        height: 21px;
+        width: 21px;
+        display: inline-block;
+        transform: rotate(45deg);
+        background: repeating-linear-gradient(
+          to right,
+          #58e3bf 0px,
+          #58e3bf 5px,
+          transparent 5px,
+          transparent 8px
+        );
+      }
+      main {
+        margin: 26px auto 0;
+        max-width: 1500px;
+        padding: 0 4%;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+      }
+      section,
+      aside {
+        padding: 25px;
+        border: 1px solid #d2dfe2;
+        background: white;
+        border-radius: 16px;
+      }
+      p {
+        margin: 5px 0 18px;
+        font-size: 15px;
+        color: #496075;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 6px;
+        font-weight: 600;
+        border-bottom: 1px solid #e9eff0;
+      }
+      label:has(:checked) {
+        background: #ebf9f5;
+        color: #046557;
+      }
+      input {
+        width: 19px;
+        height: 19px;
+        accent-color: #007769;
+      }
+      h2 {
+        margin: 0;
+        font-size: 23px;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 9px;
+        font: 700 17px 'Open Sans';
+        color: white;
+        background: #006d63;
+        margin: 22px 0 14px;
+        cursor: pointer;
+      }
+      button:disabled {
+        background: #516877;
+      }
+      article {
+        background: #102b3c;
+        border-radius: 12px;
+        color: #f5ffff;
+        padding: 17px 20px;
+        height: 153px;
+        margin: 14px 0 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      #running {
+        font-size: 24px;
+        font-weight: 700;
+      }
+      #bar {
+        margin: 13px 0;
+        height: 7px;
+        background: #365061;
+        border-radius: 9px;
+      }
+      #progress {
+        height: 100%;
+        width: 0;
+        background: #57e1c3;
+        border-radius: 8px;
+      }
+      #detail {
+        font-size: 15px;
+        color: #a9e7db;
+      }
+      small {
+        font-weight: 700;
+        font-size: 13px;
+        color: #476075;
+        letter-spacing: 1px;
+      }
+      .fail {
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-left: 4px solid #c73b15;
+        background: #fff2ec;
+        font-size: 16px;
+        color: #862a11;
+        border-radius: 2px;
+      }
+      .fail b {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 17px;
+        color: #621f0a;
+      }
+      #foot {
+        color: #53697a;
+        font-size: 14px;
+        margin: 15px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <i></i><strong>Relay</strong><span> / &nbsp; Browser test bench</span
+      ><b>LOCAL LAB &nbsp; · &nbsp; SYNTHETIC INCIDENT</b>
+    </header>
+    <main>
+      <aside>
+        <h2>Inject defects</h2>
+        <p>Leave all switches off for a clean run.</p>
+        <label><input type="checkbox" value="map" />Offset drone position</label>
+        <label><input type="checkbox" value="camera" />Trust a frozen camera</label>
+        <label><input type="checkbox" value="layout" />Shrink phone controls</label>
+        <label><input type="checkbox" value="telemetry" />Keep battery live</label>
+        <label><input type="checkbox" value="repeat" />Duplicate messages</label>
+        <label><input type="checkbox" value="archive" />Omit historical ACKs</label>
+        <button type="button" id="run">Run 17 checks</button>
+        <p id="foot">The controller resets the lab after each run. Close the window to exit.</p>
+      </aside>
+      <section>
+        <h2>Independent observer</h2>
+        <p>
+          Playwright &nbsp; / &nbsp; Pilot, fire crew and medical team &nbsp; / &nbsp; 3 browser sessions
+        </p>
+        <article>
+          <div id="running">Waiting for a run</div>
+          <div id="bar"><div id="progress"></div></div>
+          <div id="detail">The observer receives a room URL and an output folder.</div>
+        </article>
+        <small>OBSERVED FAILURES</small>
+        <div id="failures"><p>Findings appear here as the checks finish.</p></div>
+        <p id="evidence"></p>
+      </section>
+    </main>
+    <script>
+      const id = (key) => document.getElementById(key)
+      let active = false,
+        completed = 0,
+        failures = 0
+      id('run').onclick = () => {
+        active = true
+        completed = failures = 0
+        id('failures').innerHTML = ''
+        id('evidence').textContent = ''
+        for (const b of document.querySelectorAll('button,input')) b.disabled = true
+        id('progress').style.width = 0
+        id('running').textContent = 'Starting three browser sessions…'
+        id('detail').textContent = 'Resetting the FlytBase simulator'
+        document.body.dataset.state = 'requested'
+      }
+      window.updateTest = (line) => {
+        const ok = line.startsWith('PASS')
+        if (!ok && !line.startsWith('FAIL')) return
+        completed++
+        if (!ok) failures++
+        id('running').textContent = completed + ' of 17 checked   ·   ' + failures + ' failed'
+        id('progress').style.width = (100 * completed) / 17 + '%'
+        const label = line.slice(5).split(' {')[0].split(' "')[0]
+        id('detail').textContent = label.split(' · ').at(-1).slice(0, 76)
+      }
+      window.findings = (rows) => {
+        const list = id('failures')
+        list.innerHTML = ''
+        for (const row of rows.filter((r) => !r.ok)) {
+          const block = document.createElement('div'),
+            head = document.createElement('b')
+          block.className = 'fail'
+          head.textContent = row.label
+          block.append(head, document.createTextNode(row.error || 'Check failed'))
+          list.append(block)
+        }
+      }
+      window.finish = (result, path) => {
+        window.findings(result.rows)
+        id('running').textContent =
+          result.passed + ' passed   ·   ' + (result.total - result.passed) + ' failed'
+        id('detail').textContent =
+          result.total === 17
+            ? 'Observer finished. Local switches reset.'
+            : 'Run interrupted. Inspect the evidence.'
+        id('evidence').textContent = path
+        if (result.total === 17 && result.passed === 17)
+          id('failures').textContent = 'No violations observed.'
+        document.body.dataset.state = 'done'
+        id('run').textContent = 'Run again'
+        for (const b of document.querySelectorAll('button,input')) b.disabled = false
+      }
+    </script>
+  </body>
+</html>

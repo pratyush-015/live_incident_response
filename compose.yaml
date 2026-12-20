@@ -1,0 +1,13 @@
+services:
+  relay:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${RELAY_PORT:-3000}:3000"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+    volumes:
+      - records:/app/data
+volumes:
+  records:

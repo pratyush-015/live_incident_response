@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Relay · Incident response</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/leaflet/leaflet.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main id="lobby">
+      <section class="hero">
+        <div class="brand"><i></i>Relay</div>
+        <div class="lead">
+          <small>LIVE INCIDENT RESPONSE</small>
+          <h1>One map for<br />every crew.</h1>
+          <p>Share a location, check the drone view and see who has acknowledged an order.</p>
+        </div>
+        <span class="sim">Training environment &nbsp; / &nbsp; Simulated aircraft</span>
+      </section>
+      <section class="entry">
+        <form id="enter">
+          <small>RELAY &nbsp; / &nbsp; OPERATIONS</small>
+          <h2 id="welcome">Start an incident</h2>
+          <p id="intro">Set up a private room for your response team.</p>
+          <label
+            >Your name<input
+              name="name"
+              placeholder="Full name"
+              autocomplete="name"
+              required
+              maxlength="36"
+          /></label>
+          <label
+            >Team<select name="team">
+              <option>Drone ops</option>
+              <option>Fire service</option>
+              <option>Police</option>
+              <option>Medical</option>
+              <option>Hazmat</option>
+              <option>Site security</option>
+              <option>Utility</option>
+              <option>Coordination</option>
+              <option>Search team</option>
+              <option>Observer</option>
+            </select></label
+          >
+          <div id="creation">
+            <label
+              >Incident name<input name="title" maxlength="80" value="Warehouse fire · Sector C"
+            /></label>
+            <fieldset>
+              <legend>Aircraft to share</legend>
+              <div id="available">Connecting to simulator…</div>
+            </fieldset>
+          </div>
+          <button class="primary" id="go" disabled>Start incident</button>
+          <p id="loginError" role="alert"></p>
+          <p class="note">
+            Use simulated details. Reports, targeted messages and shared locations are included in the
+            owner's review.
+          </p>
+        </form>
+        <div id="stopped" hidden>
+          <h2 id="stopTitle">Access ended</h2>
+          <p id="stopText"></p>
+          <a class="primary" href="/">New incident</a>
+        </div>
+      </section>
+    </main>
+    <main id="room" hidden>
+      <header>
+        <div class="brand"><i></i>Relay</div>
+        <div class="title"><strong id="roomTitle"></strong><span id="elapsed"></span></div>
+        <span id="linkState" role="status"></span><button class="mint" id="invite" hidden>Invite</button
+        ><button id="settings" aria-label="Room options">•••</button>
+      </header>
+      <div id="notice" role="alert" hidden></div>
+      <div id="urgent" role="alert" hidden></div>
+      <div class="stage">
+        <section id="geo" aria-label="Incident map">
+          <div id="map"></div>
+          <div id="compass"><button id="fit">Fit all</button><button id="locate">My position</button></div>
+          <div class="mapBar">
+            <div id="drawing" hidden>
+              <strong id="drawHelp"></strong><button id="undo">Undo</button
+              ><button id="cancel">Cancel</button><button class="primary" id="finish">Finish</button>
+            </div>
+            <div id="tools">
+              <button data-tool="Point">＋ Pin</button><button data-tool="Boundary">╱ Line</button
+              ><button data-tool="Area">⬡ Area</button>
+            </div>
+          </div>
+          <div id="inset"></div>
+          <button id="mapInfo" title="Switch between the site plan and OpenStreetMap">
+            Simulated site plan
+          </button>
+        </section>
+        <aside>
+          <nav aria-label="Workspace">
+            <button data-page="geo" id="mobileMap">Map</button><button data-page="feed">Updates</button
+            ><button data-page="air">Drones</button><button data-page="people">People</button
+            ><button data-page="brief">Brief</button>
+          </nav>
+          <div id="mobileVideo"></div>
+          <section id="feed" class="pane">
+            <div id="timeline" hidden>
+              <div class="row">
+                <strong>Read-only review</strong><button id="export">Export JSON</button>
+              </div>
+              <label
+                >Reconstruct through <output id="asOf"></output><input id="scrub" type="range" min="0"
+              /></label>
+              <input id="search" aria-label="Search record" placeholder="Person, order, place or event" />
+            </div>
+            <div id="thread" aria-label="Updates"></div>
+            <form id="composer">
+              <div id="context"></div>
+              <div class="row">
+                <select id="target" aria-label="Send to">
+                  <option value="all">Everyone</option>
+                  <option value="selected">Choose people</option>
+                  <option value="pilots">Ask drone team</option>
+                </select>
+                <label class="check"><input type="checkbox" id="priority" />Urgent</label>
+              </div>
+              <div id="recipients" hidden></div>
+              <textarea
+                rows="2"
+                id="message"
+                aria-label="Update"
+                maxlength="700"
+                placeholder="Share an update…"
+              ></textarea>
+              <div class="row">
+                <label class="upload"
+                  >＋ Photo<input type="file" id="photo" accept="image/*" aria-label="Field photo" /></label
+                ><span id="queue" role="status"></span><button id="send" class="primary">Send</button>
+              </div>
+            </form>
+          </section>
+          <section class="pane" id="air" hidden>
+            <label>Aircraft<select id="aircraft"></select></label>
+            <div id="telemetry"></div>
+          </section>
+          <section class="pane" id="people" hidden></section>
+          <section class="pane" id="brief" hidden></section>
+        </aside>
+      </div>
+    </main>
+    <div id="camera" hidden>
+      <video muted playsinline autoplay id="video"></video>
+      <div class="overlay"><button id="videoName"></button><span id="frames"></span></div>
+      <div id="videoFoot"><span id="videoType"></span><button id="videoToggle">Pause</button></div>
+    </div>
+    <dialog id="modal">
+      <form method="dialog"><button class="dismiss" aria-label="Close">×</button></form>
+      <div id="sheet"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
