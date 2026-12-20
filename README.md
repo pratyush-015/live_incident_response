@@ -1,6 +1,14 @@
-# LIVE Incident Response Agent (Relay)
+# Relay
 
-This is a training project for the FlytBase assignment. Used invented names, locations and reports. The map starts on a fictional plan near the simulator’s home coordinates. Drone videos are the starter kit’s sample clips and do not depict the plan.
+[Open the demo](https://relay-response-pd-7016.pastelraspberry32.chatgpt.site) · [Two-page design note](docs/Relay-Design.pdf) · [Testing guide](docs/testing.md)
+
+If I tell a crew to stay clear of Tank 3, they still have to figure out which tank I mean. In Relay I can point to the tank, attach a frame, ask the pilot for another look and see who actually acknowledged the warning. The map and the record use the same event numbers.
+
+This is a training project for the FlytBase assignment. Use invented names, locations and reports. The map starts on a fictional plan near the simulator’s home coordinates. Drone videos are the starter kit’s sample clips and do not depict the plan.
+
+## Netlify
+
+See [Netlify deployment](docs/netlify.md) for manual uploads and Git builds. The Netlify frontend uses the existing public Worker and D1 database.
 
 ## Try it in two windows
 
@@ -60,7 +68,7 @@ The lab runs in the second mode. To try the third, first run `npm run setup`. In
 
 No key is needed to run Relay or its tests. For the local owner’s on-demand brief, copy `.env.example` to `.env` and set `GROQ_API_KEY` and `GROQ_MODEL` to a model ID your Groq account supports for JSON output. Restart the server. Never commit this file. Leave both blank for a fully local brief.
 
-Only **Select highlights with Groq** sends data to a model. It sends up to 35 public text updates, with no photos or targeted messages. The server accepts only event IDs in that input, then displays the original reports. The model cannot issue orders or determine test results. This integration was left off during verification. Groq plan and limits apply if enabled.
+Only **Select highlights with Groq** sends data to a model. It sends up to 35 public text updates, with no photos or targeted messages. The server accepts only event IDs in that input, then displays the original reports. The model cannot issue orders or determine test results. This integration was left off during verification. Your Groq plan and limits apply if enabled.
 
 ## Code map
 
@@ -71,6 +79,6 @@ Only **Select highlights with Groq** sends data to a model. It sends up to 35 pu
 - `hosted/` builds the Worker variant from the same client and rules. See [deployment details](docs/deployment.md).
 - `tools/Record-your-voice.html` and [the walkthrough](docs/walkthrough.md) are recording aids. `npm run narrate` serves the recorder on localhost.
 
-OpenAI Codex assisted with establishing ui/ux base, test design and running the checks. Improving the code, settings like positioning was done personally by me. The design note records the main trade-offs and measured results.
+OpenAI Codex assisted with implementation, test design and running the checks. The design note records the main trade-offs and measured results.
 
 Pratyush Deoghare · NIT Silchar

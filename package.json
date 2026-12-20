@@ -20,7 +20,8 @@
     "bench": "node tests/bench.mjs",
     "narrate": "node tools/narrate.mjs",
     "build:hosted": "cd hosted && node build.mjs && node verify.mjs",
-    "explore": "node tests/explore.mjs"
+    "explore": "node tests/explore.mjs",
+    "build:netlify": "node tools/build-netlify.mjs"
   },
   "dependencies": {
     "cors": "^2.8.6",
