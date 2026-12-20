@@ -1,14 +1,11 @@
 # Relay
 
-[Open the demo](https://relay-response-pd-7016.pastelraspberry32.chatgpt.site) · [Two-page design note](docs/Relay-Design.pdf) · [Testing guide](docs/testing.md)
+[Open the demo](https://live-incident-response.netlify.app/) · [Two-page design note](docs/Pratyush_Deoghare_SWE_Report.pdf) · [Testing guide](docs/testing.md)
 
 If I tell a crew to stay clear of Tank 3, they still have to figure out which tank I mean. In Relay I can point to the tank, attach a frame, ask the pilot for another look and see who actually acknowledged the warning. The map and the record use the same event numbers.
 
 This is a training project for the FlytBase assignment. Use invented names, locations and reports. The map starts on a fictional plan near the simulator’s home coordinates. Drone videos are the starter kit’s sample clips and do not depict the plan.
 
-## Netlify
-
-See [Netlify deployment](docs/netlify.md) for manual uploads and Git builds. The Netlify frontend uses the existing public Worker and D1 database.
 
 ## Try it in two windows
 
@@ -79,6 +76,6 @@ Only **Select highlights with Groq** sends data to a model. It sends up to 35 pu
 - `hosted/` builds the Worker variant from the same client and rules. See [deployment details](docs/deployment.md).
 - `tools/Record-your-voice.html` and [the walkthrough](docs/walkthrough.md) are recording aids. `npm run narrate` serves the recorder on localhost.
 
-OpenAI Codex assisted with implementation, test design and running the checks. The design note records the main trade-offs and measured results.
+OpenAI Codex assisted with images, basic implementation, test design and running the checks. The design note records the main trade-offs and measured results.
 
 Pratyush Deoghare · NIT Silchar
